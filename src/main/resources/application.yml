@@ -1,6 +1,6 @@
 spring:
   application:
-    name: library-api
+    name: football-manager-api
   profiles:
     active: dev
   web:
@@ -28,4 +28,4 @@ library:
 logging:
   level:
     root: info
-    com.joyfe.library: info
+    com.joyfe.footballmanager: info

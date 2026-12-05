@@ -3,6 +3,6 @@ server:
 
 logging:
   level:
-    com.joyfe.library: debug
+    com.joyfe.footballmanager: debug
   file:
-    name: logs/library-api.log
+    name: logs/football-manager-api.log
