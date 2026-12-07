@@ -1,7 +1,9 @@
 package com.joyfe.footballmanager.controller;
 
+import com.joyfe.footballmanager.dto.PlayerResponse;
 import com.joyfe.footballmanager.dto.TeamRequest;
 import com.joyfe.footballmanager.dto.TeamResponse;
+import com.joyfe.footballmanager.service.PlayerService;
 import com.joyfe.footballmanager.service.TeamService;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -20,15 +22,18 @@ import java.net.URI;
 import java.util.List;
 
 // Solo HTTP: lee la petición, llama al servicio y construye la respuesta.
-// No conoce el repositorio ni el mapper: todo pasa por TeamService.
+// No conoce los repositorios ni los mappers: todo pasa por los servicios.
+// Un controller puede usar varios servicios: el subrecurso /teams/{id}/players lo resuelve PlayerService.
 @RestController
 @RequestMapping("/api/v1/teams")
 public class TeamController {
 
     private final TeamService teamService;
+    private final PlayerService playerService;
 
-    public TeamController(TeamService teamService) {
+    public TeamController(TeamService teamService, PlayerService playerService) {
         this.teamService = teamService;
+        this.playerService = playerService;
     }
 
     // 1. GET /api/v1/teams → 200 (si no hay equipos, [] y 200)
@@ -60,10 +65,16 @@ public class TeamController {
         return teamService.replace(id, request);
     }
 
-    // 5. DELETE /api/v1/teams/{id} → 204 sin cuerpo, o 404
+    // 5. DELETE /api/v1/teams/{id} → 204 sin cuerpo, 404, o 409 si tiene jugadores
     @DeleteMapping("/{id}")
     @ResponseStatus(HttpStatus.NO_CONTENT)
     public void delete(@PathVariable Long id) {
         teamService.delete(id);
+    }
+
+    // 6. GET /api/v1/teams/{id}/players → 200 (si no tiene jugadores, []), o 404 si el equipo no existe
+    @GetMapping("/{id}/players")
+    public List<PlayerResponse> players(@PathVariable Long id) {
+        return playerService.findByTeam(id);
     }
 }

@@ -2,10 +2,12 @@ package com.joyfe.footballmanager.service;
 
 import com.joyfe.footballmanager.dto.TeamRequest;
 import com.joyfe.footballmanager.dto.TeamResponse;
+import com.joyfe.footballmanager.exception.TeamHasPlayersException;
 import com.joyfe.footballmanager.exception.TeamNameAlreadyExistsException;
 import com.joyfe.footballmanager.exception.TeamNotFoundException;
 import com.joyfe.footballmanager.mapper.TeamMapper;
 import com.joyfe.footballmanager.model.Team;
+import com.joyfe.footballmanager.repository.PlayerRepository;
 import com.joyfe.footballmanager.repository.TeamRepository;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -22,11 +24,14 @@ public class TeamService {
     private static final Logger log = LoggerFactory.getLogger(TeamService.class);
 
     private final TeamRepository teamRepository;
+    private final PlayerRepository playerRepository;   // para saber si un equipo tiene jugadores
     private final TeamMapper teamMapper;
 
-    // Inyección por constructor: Spring pasa el repositorio y el mapper al crear el servicio
-    public TeamService(TeamRepository teamRepository, TeamMapper teamMapper) {
+    // Inyección por constructor: Spring pasa los repositorios y el mapper al crear el servicio
+    public TeamService(TeamRepository teamRepository, PlayerRepository playerRepository,
+                       TeamMapper teamMapper) {
         this.teamRepository = teamRepository;
+        this.playerRepository = playerRepository;
         this.teamMapper = teamMapper;
     }
 
@@ -65,7 +70,11 @@ public class TeamService {
 
     public void delete(Long id) {
         getTeam(id);   // 404 si no existe
-        // Pendiente: 409 si el equipo todavía tiene jugadores (cuando exista Player)
+        // 409 si el equipo todavía tiene jugadores: primero hay que borrarlos
+        int players = playerRepository.findByTeamId(id).size();
+        if (players > 0) {
+            throw new TeamHasPlayersException(id, players);
+        }
         teamRepository.deleteById(id);
         log.info("Baja de equipo: {}", id);
     }
