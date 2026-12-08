@@ -1,4 +1,4 @@
-# Prueba los endpoints de equipos y jugadores en orden. Lanzar con la API recién arrancada:
+# Pruebas de equipos y jugadores. Arrancar la API antes y ejecutar:
 #   powershell -ExecutionPolicy Bypass -File requests\probar-jugadores.ps1
 $api = "http://localhost:8080/api/v1"
 $json = "Content-Type: application/json"

@@ -1,6 +1,6 @@
 package com.joyfe.footballmanager.model;
 
-// Situación del jugador. Es el campo que cambiará la ampliación PATCH /api/v1/players/{id}
+// estado del jugador, es lo que cambia el PATCH
 public enum PlayerStatus {
     ACTIVE,
     INJURED,

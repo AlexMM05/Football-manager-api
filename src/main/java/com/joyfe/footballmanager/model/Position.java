@@ -1,6 +1,6 @@
 package com.joyfe.footballmanager.model;
 
-// Posición en el campo. Es el enum del filtro obligatorio: GET /api/v1/players?position=FORWARD
+// se usa para el filtro de GET /players?position=...
 public enum Position {
     GOALKEEPER,
     DEFENDER,

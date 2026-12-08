@@ -10,22 +10,21 @@ import java.util.Optional;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.atomic.AtomicLong;
 
-// Implementación en memoria de TeamRepository. El servicio solo conoce la interfaz:
-// si mañana usamos una base de datos, se cambia esta clase sin tocar TeamService.
-// Spring crea un único objeto (singleton) al que llegan peticiones de muchos hilos a la vez:
-// ConcurrentHashMap y AtomicLong son seguros con varios hilos; HashMap y "count() + 1" no.
+// Equipos guardados en memoria (se pierden al reiniciar).
+// ConcurrentHashMap y AtomicLong porque pueden llegar varias peticiones a la vez.
 @Repository
 public class InMemoryTeamRepository implements TeamRepository {
 
     private final Map<Long, Team> teams = new ConcurrentHashMap<>();
     private final AtomicLong sequence = new AtomicLong();
 
+    // incrementAndGet suma y devuelve en un solo paso, así no salen ids repetidos
     @Override
     public Long nextId() {
-        return sequence.incrementAndGet();   // incrementa y lee en un solo paso: 1, 2, 3...
+        return sequence.incrementAndGet();
     }
 
-    // Sirve para crear y para reemplazar: si ya hay un equipo con ese id, put lo sustituye
+    // vale para crear y para el PUT (si el id ya existe, lo sustituye)
     @Override
     public Team save(Team team) {
         teams.put(team.id(), team);
@@ -37,7 +36,7 @@ public class InMemoryTeamRepository implements TeamRepository {
         return Optional.ofNullable(teams.get(id));
     }
 
-    // ConcurrentHashMap no guarda el orden de inserción: ordenamos por id para dar siempre el mismo orden
+    // el map no guarda orden, por eso ordeno por id
     @Override
     public List<Team> findAll() {
         return teams.values().stream()
@@ -55,7 +54,7 @@ public class InMemoryTeamRepository implements TeamRepository {
         return teams.size();
     }
 
-    // Sin distinguir mayúsculas: "Real Madrid" y "real madrid" se consideran el mismo nombre
+    // ignoro mayúsculas para que "real madrid" cuente como repetido
     @Override
     public Optional<Team> findByName(String name) {
         return teams.values().stream()

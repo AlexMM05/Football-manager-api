@@ -2,10 +2,13 @@ package com.joyfe.footballmanager.service;
 
 import com.joyfe.footballmanager.dto.TeamRequest;
 import com.joyfe.footballmanager.dto.TeamResponse;
+import com.joyfe.footballmanager.dto.TeamStatsResponse;
 import com.joyfe.footballmanager.exception.TeamHasPlayersException;
 import com.joyfe.footballmanager.exception.TeamNameAlreadyExistsException;
 import com.joyfe.footballmanager.exception.TeamNotFoundException;
 import com.joyfe.footballmanager.mapper.TeamMapper;
+import com.joyfe.footballmanager.model.Player;
+import com.joyfe.footballmanager.model.Position;
 import com.joyfe.footballmanager.model.Team;
 import com.joyfe.footballmanager.repository.PlayerRepository;
 import com.joyfe.footballmanager.repository.TeamRepository;
@@ -15,19 +18,17 @@ import org.springframework.stereotype.Service;
 
 import java.util.List;
 
-// Las reglas del negocio de los equipos. Recibe y devuelve DTOs; por dentro trabaja con Team.
-// No sabe nada de HTTP: ni ResponseEntity, ni códigos de estado, ni URIs.
-// Cuando algo no se cumple, lanza una excepción de dominio y es ella la que lleva el código HTTP.
+// Aquí van las reglas de los equipos. No sabe nada de HTTP,
+// si algo falla lanza una excepción y esta ya lleva su código (404, 409...).
 @Service
 public class TeamService {
 
     private static final Logger log = LoggerFactory.getLogger(TeamService.class);
 
     private final TeamRepository teamRepository;
-    private final PlayerRepository playerRepository;   // para saber si un equipo tiene jugadores
+    private final PlayerRepository playerRepository;   // lo necesito para el borrado y las stats
     private final TeamMapper teamMapper;
 
-    // Inyección por constructor: Spring pasa los repositorios y el mapper al crear el servicio
     public TeamService(TeamRepository teamRepository, PlayerRepository playerRepository,
                        TeamMapper teamMapper) {
         this.teamRepository = teamRepository;
@@ -46,7 +47,6 @@ public class TeamService {
     }
 
     public TeamResponse create(TeamRequest request) {
-        // 409 si ya hay un equipo con ese nombre
         if (teamRepository.findByName(request.name()).isPresent()) {
             throw new TeamNameAlreadyExistsException(request.name());
         }
@@ -56,21 +56,20 @@ public class TeamService {
     }
 
     public TeamResponse replace(Long id, TeamRequest request) {
-        getTeam(id);   // 404 si no existe
-        // 409 si el nombre lo tiene OTRO equipo (mantener su propio nombre sí está permitido)
+        getTeam(id);
+        // si el nombre es el suyo no pasa nada, solo da 409 si es de otro equipo
         teamRepository.findByName(request.name())
                 .filter(other -> !other.id().equals(id))
                 .ifPresent(other -> {
                     throw new TeamNameAlreadyExistsException(request.name());
                 });
-        Team saved = teamRepository.save(teamMapper.toEntity(id, request));   // mismo id: sustituye al anterior
+        Team saved = teamRepository.save(teamMapper.toEntity(id, request));
         log.info("Equipo modificado: {}", saved);
         return teamMapper.toResponse(saved);
     }
 
     public void delete(Long id) {
-        getTeam(id);   // 404 si no existe
-        // 409 si el equipo todavía tiene jugadores: primero hay que borrarlos
+        getTeam(id);
         int players = playerRepository.findByTeamId(id).size();
         if (players > 0) {
             throw new TeamHasPlayersException(id, players);
@@ -79,7 +78,36 @@ public class TeamService {
         log.info("Baja de equipo: {}", id);
     }
 
-    // Busca el equipo o lanza la excepción del 404. La usan varios métodos para no repetir código.
+    // Estadísticas del equipo hechas con streams
+    public TeamStatsResponse stats(Long id) {
+        Team team = getTeam(id);
+        List<Player> players = playerRepository.findByTeamId(id);
+
+        // si no hay jugadores average() viene vacío, por eso el orElse(0)
+        double averageAge = players.stream()
+                .mapToInt(Player::age)
+                .average()
+                .orElse(0);
+        averageAge = Math.round(averageAge * 10) / 10.0;   // redondeo a 1 decimal
+
+        return new TeamStatsResponse(
+                team.id(),
+                team.name(),
+                players.size(),
+                countByPosition(players, Position.GOALKEEPER),
+                countByPosition(players, Position.DEFENDER),
+                countByPosition(players, Position.MIDFIELDER),
+                countByPosition(players, Position.FORWARD),
+                averageAge);
+    }
+
+    private long countByPosition(List<Player> players, Position position) {
+        return players.stream()
+                .filter(player -> player.position() == position)
+                .count();
+    }
+
+    // la uso en varios métodos: si no existe el equipo lanza el 404
     private Team getTeam(Long id) {
         return teamRepository.findById(id)
                 .orElseThrow(() -> new TeamNotFoundException(id));

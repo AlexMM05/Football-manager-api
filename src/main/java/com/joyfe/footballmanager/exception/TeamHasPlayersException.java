@@ -3,7 +3,7 @@ package com.joyfe.footballmanager.exception;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.ResponseStatus;
 
-// La lanza el servicio al intentar borrar un equipo que todavía tiene jugadores. Spring responde con un 409.
+// no dejo borrar un equipo si todavía tiene jugadores
 @ResponseStatus(HttpStatus.CONFLICT)
 public class TeamHasPlayersException extends FootballManagerException {
 

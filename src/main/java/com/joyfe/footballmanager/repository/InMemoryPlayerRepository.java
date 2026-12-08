@@ -10,8 +10,7 @@ import java.util.Optional;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.atomic.AtomicLong;
 
-// Implementación en memoria de PlayerRepository, igual que InMemoryTeamRepository:
-// ConcurrentHashMap y AtomicLong porque es un único objeto al que acceden muchos hilos a la vez.
+// Igual que el de equipos pero para jugadores
 @Repository
 public class InMemoryPlayerRepository implements PlayerRepository {
 

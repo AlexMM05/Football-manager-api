@@ -3,8 +3,7 @@ package com.joyfe.footballmanager.exception;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.ResponseStatus;
 
-// La lanza el servicio al crear un equipo con un nombre que ya existe,
-// o al modificar un equipo poniéndole el nombre de otro. Spring responde con un 409.
+// al crear o editar un equipo con un nombre que ya tiene otro
 @ResponseStatus(HttpStatus.CONFLICT)
 public class TeamNameAlreadyExistsException extends FootballManagerException {
 

@@ -2,6 +2,7 @@ package com.joyfe.footballmanager.service;
 
 import com.joyfe.footballmanager.dto.PlayerRequest;
 import com.joyfe.footballmanager.dto.PlayerResponse;
+import com.joyfe.footballmanager.dto.PlayerStatusChange;
 import com.joyfe.footballmanager.exception.InvalidPlayerDataException;
 import com.joyfe.footballmanager.exception.PlayerNotFoundException;
 import com.joyfe.footballmanager.exception.ShirtNumberAlreadyTakenException;
@@ -18,8 +19,8 @@ import org.springframework.stereotype.Service;
 
 import java.util.List;
 
-// Las reglas del negocio de los jugadores. Usa dos repositorios: el de jugadores
-// y el de equipos, para comprobar que el equipo existe y para añadir su nombre a la respuesta.
+// Reglas de los jugadores. Uso también el repositorio de equipos
+// para comprobar que el equipo existe y sacar su nombre.
 @Service
 public class PlayerService {
 
@@ -36,7 +37,7 @@ public class PlayerService {
         this.playerMapper = playerMapper;
     }
 
-    // Filtro opcional: si position es null, salen todos
+    // si position es null devuelvo todos
     public List<PlayerResponse> findAll(Position position) {
         return playerRepository.findAll().stream()
                 .filter(player -> position == null || player.position() == position)
@@ -48,7 +49,6 @@ public class PlayerService {
         return toResponse(getPlayer(id));
     }
 
-    // GET /teams/{id}/players: 404 si el equipo no existe; si existe y no tiene jugadores, []
     public List<PlayerResponse> findByTeam(Long teamId) {
         Team team = getTeam(teamId);
         return playerRepository.findByTeamId(teamId).stream()
@@ -57,7 +57,7 @@ public class PlayerService {
     }
 
     public PlayerResponse create(PlayerRequest request) {
-        // 1. Reglas sobre los datos de la petición → 400
+        // primero los 400, luego el 404 del equipo y por último el 409 del dorsal
         if (request.teamId() == null) {
             throw new InvalidPlayerDataException("El jugador necesita un teamId");
         }
@@ -67,9 +67,7 @@ public class PlayerService {
         if (request.age() < 16 || request.age() > 50) {
             throw new InvalidPlayerDataException("La edad debe estar entre 16 y 50, y es " + request.age());
         }
-        // 2. El equipo tiene que existir → 404
         Team team = getTeam(request.teamId());
-        // 3. Nadie más del equipo puede llevar ese dorsal → 409
         boolean shirtTaken = playerRepository.findByTeamId(team.id()).stream()
                 .anyMatch(player -> player.shirtNumber() == request.shirtNumber());
         if (shirtTaken) {
@@ -80,8 +78,19 @@ public class PlayerService {
         return playerMapper.toResponse(saved, team.name());
     }
 
+    // PATCH: solo cambia el estado, lo demás se queda igual
+    public PlayerResponse changeStatus(Long id, PlayerStatusChange change) {
+        Player player = getPlayer(id);
+        if (change.status() == null) {
+            throw new InvalidPlayerDataException("Hay que indicar el nuevo estado (status)");
+        }
+        Player saved = playerRepository.save(player.withStatus(change.status()));
+        log.info("Jugador {} cambia de estado: {} -> {}", id, player.status(), saved.status());
+        return toResponse(saved);
+    }
+
     public void delete(Long id) {
-        getPlayer(id);   // 404 si no existe
+        getPlayer(id);
         playerRepository.deleteById(id);
         log.info("Baja de jugador: {}", id);
     }
@@ -96,7 +105,6 @@ public class PlayerService {
                 .orElseThrow(() -> new TeamNotFoundException(teamId));
     }
 
-    // Busca el nombre del equipo del jugador para añadirlo a la respuesta
     private PlayerResponse toResponse(Player player) {
         return playerMapper.toResponse(player, getTeam(player.teamId()).name());
     }
