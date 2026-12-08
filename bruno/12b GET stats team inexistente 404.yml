@@ -1,0 +1,11 @@
+info:
+  name: 12b GET stats team inexistente 404
+  type: http
+  seq: 29
+
+http:
+  method: GET
+  url: http://localhost:8080/api/v1/teams/99/stats
+
+settings:
+  encodeUrl: true

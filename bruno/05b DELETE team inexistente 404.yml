@@ -1,0 +1,11 @@
+info:
+  name: 05b DELETE team inexistente 404
+  type: http
+  seq: 10
+
+http:
+  method: DELETE
+  url: http://localhost:8080/api/v1/teams/99
+
+settings:
+  encodeUrl: true

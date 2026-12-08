@@ -1,0 +1,25 @@
+info:
+  name: 04b PUT team inexistente 404
+  type: http
+  seq: 7
+
+http:
+  method: PUT
+  url: http://localhost:8080/api/v1/teams/99
+  headers:
+    - name: Content-Type
+      value: application/json
+  body:
+    type: json
+    data: |-
+      {
+        "name": "Equipo Fantasma",
+        "city": "Madrid",
+        "stadium": "Ninguno",
+        "foundedYear": 2000,
+        "league": "LA_LIGA",
+        "professional": true
+      }
+
+settings:
+  encodeUrl: true

@@ -1,0 +1,25 @@
+info:
+  name: 09d POST player team inexistente 404
+  type: http
+  seq: 21
+
+http:
+  method: POST
+  url: http://localhost:8080/api/v1/players
+  headers:
+    - name: Content-Type
+      value: application/json
+  body:
+    type: json
+    data: |-
+      {
+        "name": "Sin Equipo",
+        "position": "FORWARD",
+        "shirtNumber": 9,
+        "age": 24,
+        "nationality": "España",
+        "teamId": 99
+      }
+
+settings:
+  encodeUrl: true

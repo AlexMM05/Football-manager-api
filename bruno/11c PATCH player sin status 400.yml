@@ -1,0 +1,18 @@
+info:
+  name: 11c PATCH player sin status 400
+  type: http
+  seq: 27
+
+http:
+  method: PATCH
+  url: http://localhost:8080/api/v1/players/2
+  headers:
+    - name: Content-Type
+      value: application/json
+  body:
+    type: json
+    data: |-
+      {}
+
+settings:
+  encodeUrl: true

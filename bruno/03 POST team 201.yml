@@ -1,0 +1,25 @@
+info:
+  name: 03 POST team 201
+  type: http
+  seq: 4
+
+http:
+  method: POST
+  url: http://localhost:8080/api/v1/teams
+  headers:
+    - name: Content-Type
+      value: application/json
+  body:
+    type: json
+    data: |-
+      {
+        "name": "Sevilla FC",
+        "city": "Sevilla",
+        "stadium": "Ramón Sánchez-Pizjuán",
+        "foundedYear": 1890,
+        "league": "LA_LIGA",
+        "professional": true
+      }
+
+settings:
+  encodeUrl: true

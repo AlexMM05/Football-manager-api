@@ -1,0 +1,11 @@
+info:
+  name: 06b GET players de team inexistente 404
+  type: http
+  seq: 13
+
+http:
+  method: GET
+  url: http://localhost:8080/api/v1/teams/99/players
+
+settings:
+  encodeUrl: true

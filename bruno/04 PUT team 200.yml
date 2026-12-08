@@ -1,0 +1,25 @@
+info:
+  name: 04 PUT team 200
+  type: http
+  seq: 6
+
+http:
+  method: PUT
+  url: http://localhost:8080/api/v1/teams/6
+  headers:
+    - name: Content-Type
+      value: application/json
+  body:
+    type: json
+    data: |-
+      {
+        "name": "Sevilla FC",
+        "city": "Sevilla",
+        "stadium": "Estadio Ramón Sánchez-Pizjuán",
+        "foundedYear": 1890,
+        "league": "LA_LIGA",
+        "professional": true
+      }
+
+settings:
+  encodeUrl: true
