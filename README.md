@@ -1,6 +1,6 @@
 # Football Manager API
 
-Autor: Alejandro Martínez Mora · 2º DAW · DWES · Proyecto 1
+Autor: Alejandro Martínez Mora · 2º DAW
 
 ## Tema
 
